@@ -111,7 +111,7 @@ public class PypiserverSidecarManager implements ContainerTeardown {
                 .withLabels(ContainerStorageHelper.resourceIdentityLabels("codeartifact", pypiRepositoryId, null, null))
                 .withLabels(runContainers.labels())
                 .withLoopbackPortBinding(PYPISERVER_PORT, 0)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 .withLogRotation()
                 // The image's entrypoint execs pypi-server, which installs no SIGTERM handler. As

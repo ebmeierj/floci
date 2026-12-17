@@ -131,7 +131,7 @@ public class GraphqlSidecarManager implements ContainerTeardown {
         ContainerSpec spec = containerBuilder.newContainer(image)
                 .withName(containerName)
                 .withDynamicPort(GRAPHQL_PORT)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 // The sidecar calls Floci back for every field that has a resolver, so it needs a
                 // route to the host even when the embedded DNS server is not the one answering.

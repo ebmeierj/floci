@@ -85,7 +85,7 @@ class PypiserverSidecarManagerTest {
     void containerRunsUnderAnInitProcessSoAStopEndsItAtOnce() {
         EmulatorConfig deepConfig = mock(EmulatorConfig.class, RETURNS_DEEP_STUBS);
         when(deepConfig.services().codeartifact().pypiImage()).thenReturn("pypiserver/pypiserver:v2.4.2");
-        when(deepConfig.services().dockerNetwork()).thenReturn(Optional.empty());
+        when(deepConfig.docker().network()).thenReturn(Optional.empty());
         when(deepConfig.docker().resourceNamespace()).thenReturn(Optional.empty());
         when(deepConfig.docker().logMaxSize()).thenReturn("10m");
         when(deepConfig.docker().logMaxFile()).thenReturn("3");

@@ -176,7 +176,7 @@ public class KellnrSidecarManager implements ContainerTeardown {
                 .withEnv("KELLNR_ORIGIN__HOSTNAME", "localhost")
                 .withEnv("KELLNR_SETUP__ADMIN_PWD", adminPassword)
                 .withLoopbackPortBinding(KELLNR_PORT, 0)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 .withLogRotation()
                 // The image's entrypoint is `sh -c "update-ca-certificates && ./kellnr"`, and

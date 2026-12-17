@@ -50,6 +50,9 @@ Disabling verification (`--no-verify-ssl`, `verify=False`, `NODE_TLS_REJECT_UNAU
 | `FLOCI_TLS_KEY_PATH` | *(unset)* | Path to PEM private key file |
 | `FLOCI_TLS_EXTRA_CA_PATH` | *(unset)* | PEM file of extra CA certificates Floci's own outbound HTTPS clients trust, with TLS on or off. See [Trusting Your Own CAs for Outbound Calls](#trusting-your-own-cas-for-outbound-calls) |
 | `FLOCI_TLS_SELF_SIGNED` | `true` | Auto-generate a server certificate signed by Floci's local CA when no cert/key paths provided |
+| `FLOCI_TLS_HTTPS_PORT` | `443` | Additional HTTPS port for AWS-style callbacks; set to `0` to disable |
+
+`FLOCI_TLS_AWS_HTTPS_PORT` remains accepted as a legacy alias for `FLOCI_TLS_HTTPS_PORT`.
 
 The HTTPS listener accepts TLS 1.3 and TLS 1.2 by default, matching
 [AWS's TLS 1.2 minimum](https://aws.amazon.com/blogs/security/tls-1-2-required-for-aws-endpoints/).

@@ -237,7 +237,7 @@ public class RedpandaManager {
         // host listener is published.
         ContainerBuilder.Builder specBuilder = containerBuilder.newContainer(image)
                 .withName(containerName)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withLogRotation()
                 .withPushedLogs()
                 .withLabels(ContainerStorageHelper.resourceIdentityLabels(
@@ -311,7 +311,7 @@ public class RedpandaManager {
      * it is on the default bridge as well, and the bridge address is not one Floci can reach.
      */
     String adminBaseUrl(MskCluster cluster) {
-        String network = containerBuilder.resolveDockerNetwork(config.services().dockerNetwork()).orElse(null);
+        String network = containerBuilder.resolveDockerNetwork(config.docker().network()).orElse(null);
         EndpointInfo admin = lifecycleManager.resolveEndpoint(cluster.getContainerId(), ADMIN_PORT, network);
         return "http://" + admin.host() + ":" + admin.port();
     }

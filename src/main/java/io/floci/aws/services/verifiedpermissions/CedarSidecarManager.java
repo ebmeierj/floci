@@ -131,7 +131,7 @@ public class CedarSidecarManager implements ContainerTeardown {
         ContainerSpec spec = containerBuilder.newContainer(image)
                 .withName(containerName)
                 .withDynamicPort(CEDAR_PORT)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 .withLogRotation()
                 .build();

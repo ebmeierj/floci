@@ -360,6 +360,12 @@ class EventBridgeSchedulerIntegrationTest {
             @Override
             public ServicesConfig services() { return null; }
             @Override
+            public JacksonConfig jackson() {
+                return new JacksonConfig() {
+                    @Override public int maxStringLength() { return 100000000; }
+                };
+            }
+            @Override
             public DockerConfig docker() { return null; }
             @Override
             public EmulatorConfig.InitHooksConfig initHooks() { return null; }
@@ -381,7 +387,7 @@ class EventBridgeSchedulerIntegrationTest {
                     @Override public Optional<String> keyPath() { return Optional.empty(); }
                     @Override public Optional<String> extraCaPath() { return Optional.empty(); }
                     @Override public boolean selfSigned() { return true; }
-                    @Override public int awsHttpsPort() { return 443; }
+                    @Override public int httpsPort() { return 443; }
                 };
             }
         };

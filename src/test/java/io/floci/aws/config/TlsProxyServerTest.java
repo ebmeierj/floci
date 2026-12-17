@@ -89,7 +89,7 @@ class TlsProxyServerTest {
         when(config.effectiveDockerHostOverride()).thenCallRealMethod();
         when(config.tls()).thenReturn(tls);
         when(tls.enabled()).thenReturn(tlsEnabled);
-        when(tls.awsHttpsPort()).thenReturn(awsHttpsPort);
+        when(tls.httpsPort()).thenReturn(awsHttpsPort);
         when(config.security()).thenReturn(mock(EmulatorConfig.SecurityConfig.class));
         return config;
     }

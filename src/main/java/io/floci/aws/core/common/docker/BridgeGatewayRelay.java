@@ -124,7 +124,7 @@ public class BridgeGatewayRelay {
         }
         String target = NetworkExposureGuard.publicHost(mpConfig);
         List<Integer> ports = relayPorts(config.tls().enabled(), config.port(),
-                mpConfig.getValue("quarkus.http.port", Integer.class), config.tls().awsHttpsPort());
+                mpConfig.getValue("quarkus.http.port", Integer.class), config.tls().httpsPort());
         NetClient netClient = vertx.createNetClient();
         client = netClient;
         if (stopped) {

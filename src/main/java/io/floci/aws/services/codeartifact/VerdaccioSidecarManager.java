@@ -144,7 +144,7 @@ public class VerdaccioSidecarManager implements ContainerTeardown {
                 .withLabels(runContainers.labels())
                 .withEnv("VERDACCIO_PUBLIC_URL", publicUrl)
                 .withLoopbackPortBinding(VERDACCIO_PORT, 0)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 .withLogRotation()
                 .build();

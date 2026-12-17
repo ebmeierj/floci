@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.net.SocketTimeoutException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -115,7 +116,7 @@ class ContainerLifecycleManagerCreateConflictRecoveryTest {
         ArgumentCaptor<Map<String, String>> labelsCaptor = ArgumentCaptor.forClass(Map.class);
         when(createCmd.withLabels(labelsCaptor.capture())).thenReturn(createCmd);
         when(createCmd.exec()).thenThrow(new ConflictException("named container already exists"));
-        lenient().when(dockerConfig.apiTimeoutSeconds()).thenReturn(300);
+        lenient().when(dockerConfig.apiTimeout()).thenReturn(Duration.ofMinutes(5));
 
         Container existing = mock(Container.class);
         lenient().when(existing.getId()).thenReturn("slowly-created-container");
@@ -487,7 +488,7 @@ class ContainerLifecycleManagerCreateConflictRecoveryTest {
         ArgumentCaptor<Map<String, String>> labelsCaptor = ArgumentCaptor.forClass(Map.class);
         when(createCmd.withLabels(labelsCaptor.capture())).thenReturn(createCmd);
         when(createCmd.exec()).thenThrow(failure);
-        when(dockerConfig.apiTimeoutSeconds()).thenReturn(300);
+        when(dockerConfig.apiTimeout()).thenReturn(Duration.ofMinutes(5));
 
         Container owned = mock(Container.class);
         lenient().when(owned.getId()).thenReturn("original-container-id");

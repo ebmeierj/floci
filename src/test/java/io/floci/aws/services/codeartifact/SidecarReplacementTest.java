@@ -68,7 +68,7 @@ class SidecarReplacementTest {
         when(config.services().codeartifact().npmImage()).thenReturn("npm-test");
         when(config.services().codeartifact().nugetImage()).thenReturn("nuget-test");
         when(config.services().codeartifact().cargoImage()).thenReturn("cargo-test");
-        when(config.services().dockerNetwork()).thenReturn(Optional.empty());
+        when(config.docker().network()).thenReturn(Optional.empty());
         when(config.docker().resourceNamespace()).thenReturn(Optional.empty());
         when(config.docker().logMaxSize()).thenReturn("10m");
         when(config.docker().logMaxFile()).thenReturn("3");

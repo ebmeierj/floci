@@ -133,7 +133,7 @@ public class BagetterSidecarManager implements ContainerTeardown {
                 .withEnv("Mirror__Enabled", "false")
                 .withEnv("PackageDeletionBehavior", "HardDelete")
                 .withLoopbackPortBinding(BAGETTER_PORT, 0)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 .withLogRotation()
                 .build();

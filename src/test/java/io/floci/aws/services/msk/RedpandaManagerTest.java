@@ -385,7 +385,7 @@ class RedpandaManagerTest {
 
     @Test
     void adminBaseUrlResolvesFromThePersistedContainerIdOnTheBrokersNetworkAfterRestart() {
-        when(config.services().dockerNetwork()).thenReturn(Optional.of("floci-net"));
+        when(config.docker().network()).thenReturn(Optional.of("floci-net"));
         when(lifecycleManager.resolveEndpoint("container-460", RedpandaManager.ADMIN_PORT, "floci-net"))
                 .thenReturn(new EndpointInfo("172.18.0.9", RedpandaManager.ADMIN_PORT));
 

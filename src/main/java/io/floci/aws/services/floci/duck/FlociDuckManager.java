@@ -134,7 +134,7 @@ public class FlociDuckManager implements ContainerTeardown {
         token.ifPresent(value -> builder.withEnv("FLOCI_DUCK_TOKEN", value));
         ContainerSpec spec = builder
                 .withDynamicPort(DUCK_PORT)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 .withHostDockerInternalOnLinux()
                 .withLogRotation()

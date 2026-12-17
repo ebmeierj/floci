@@ -230,7 +230,7 @@ class ContainerBuilderTest {
     @Test
     void withDockerNetwork_usesGlobalNetworkBeforeDetectedCurrentNetwork() {
         TestFixture fixture = new TestFixture();
-        when(fixture.services.dockerNetwork()).thenReturn(Optional.of("global_network"));
+        when(fixture.docker.network()).thenReturn(Optional.of("global_network"));
         when(fixture.currentContainerNetworkResolver.resolveNetworkName()).thenReturn(Optional.of("compose_default"));
 
         ContainerSpec spec = fixture.builder.newContainer("alpine")

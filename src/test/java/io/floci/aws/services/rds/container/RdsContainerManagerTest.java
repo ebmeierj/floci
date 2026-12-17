@@ -1375,7 +1375,7 @@ class RdsContainerManagerTest {
     @Test
     void resolveBackendEndpointUsesTheGlobalDockerNetworkFallback() {
         EmulatorConfig config = config(tempDir.resolve("global-network-root"));
-        when(config.services().dockerNetwork()).thenReturn(Optional.of("global-network"));
+        when(config.docker().network()).thenReturn(Optional.of("global-network"));
         ContainerLifecycleManager lifecycleManager = mock(ContainerLifecycleManager.class);
         stubStarts(lifecycleManager, new ContainerLifecycleManager.ContainerInfo(
                 "container-a", Map.of(3306,

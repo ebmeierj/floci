@@ -179,7 +179,7 @@ public class FlinkContainerManager implements ShutdownHook {
                 .withCmd("jobmanager")
                 .withEnv(awsBaselineEnv)
                 .withEnv("FLINK_PROPERTIES", jmProps)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withHostDockerInternalOnLinux()
                 .withEmbeddedDns()
                 .withLogRotation()

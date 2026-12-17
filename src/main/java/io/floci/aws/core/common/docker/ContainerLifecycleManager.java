@@ -662,7 +662,7 @@ public class ContainerLifecycleManager {
                 throw e;
             }
             long started = nanoTime.getAsLong();
-            long budget = TimeUnit.SECONDS.toNanos(config.docker().apiTimeoutSeconds());
+            long budget = config.docker().apiTimeout().toNanos();
             int attempt = 0;
             while (!Thread.currentThread().isInterrupted()) {
                 if (attempt > 0 && nanoTime.getAsLong() - started >= budget) {

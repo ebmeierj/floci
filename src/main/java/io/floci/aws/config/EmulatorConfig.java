@@ -2,6 +2,13 @@ package io.floci.aws.config;
 
 import io.floci.aws.core.common.docker.DockerHostOverride;
 import io.floci.aws.core.common.docker.ImagePullPolicy;
+import io.floci.core.config.CoreDnsConfig;
+import io.floci.core.config.CoreDockerConfig;
+import io.floci.core.config.CoreInitHooksConfig;
+import io.floci.core.config.CoreJacksonConfig;
+import io.floci.core.config.CoreStorageConfig;
+import io.floci.core.config.CoreTlsConfig;
+import io.floci.core.config.FlociCoreConfig;
 import io.quarkus.runtime.configuration.DurationConverter;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithConverter;
@@ -15,7 +22,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 @ConfigMapping(prefix = "floci")
-public interface EmulatorConfig {
+public interface EmulatorConfig extends FlociCoreConfig {
 
     @WithDefault("4566")
     int port();
@@ -140,6 +147,8 @@ public interface EmulatorConfig {
 
     TlsConfig tls();
 
+    JacksonConfig jackson();
+
     ProtocolsConfig protocols();
 
     /** The opt-in log of every request and response, one JSON object per line, for debugging. */
@@ -169,6 +178,8 @@ public interface EmulatorConfig {
         @WithDefault("floci/network-helper:local")
         String helperImage();
     }
+
+    interface JacksonConfig extends CoreJacksonConfig {}
 
     interface ProtocolsConfig {
         /**
@@ -208,7 +219,7 @@ public interface EmulatorConfig {
         boolean rejectUnknownServiceScope();
     }
 
-    interface DnsConfig {
+    interface DnsConfig extends CoreDnsConfig {
         /**
          * Additional hostname suffixes the embedded DNS server will resolve to Floci's
          * container IP, alongside the primary {@code floci.hostname}.
@@ -332,7 +343,7 @@ public interface EmulatorConfig {
         boolean allowUnsafeNetworkExposure();
     }
 
-    interface StorageConfig {
+    interface StorageConfig extends CoreStorageConfig {
         @WithDefault("memory")
         String mode();
 
@@ -803,7 +814,7 @@ public interface EmulatorConfig {
         long flushIntervalMs();
     }
 
-    interface WalConfig {
+    interface WalConfig extends CoreStorageConfig.Wal {
         @WithDefault("30000")
         long compactionIntervalMs();
     }
@@ -5133,16 +5144,13 @@ public interface EmulatorConfig {
         boolean installRequirements();
     }
 
-    interface InitHooksConfig {
+    interface InitHooksConfig extends CoreInitHooksConfig {
         /**
          * Root of the Floci-native hook directories ({@code boot.d}, {@code start.d}, {@code ready.d},
          * {@code stop.d}, {@code shutdown.d}). The image mounts them under the default; a binary on
          * the host points this at a directory of its own. The LocalStack-compat tree under
          * {@code /etc/localstack/init} is always read as well.
          */
-        @WithDefault("/etc/floci/init")
-        String dir();
-
         @WithDefault("/bin/sh")
         String shellExecutable();
 
@@ -5160,7 +5168,7 @@ public interface EmulatorConfig {
      *
      * <p>Both HTTP and HTTPS are served simultaneously (LocalStack parity).
      */
-    interface TlsConfig {
+    interface TlsConfig extends CoreTlsConfig {
         /** Enable TLS/HTTPS on the server. Env: FLOCI_TLS_ENABLED */
         @WithDefault("false")
         boolean enabled();
@@ -5199,17 +5207,20 @@ public interface EmulatorConfig {
          *
          * <p>Default {@code 443}. Set to {@code 0} to disable the extra binding (e.g. when Floci
          * runs unprivileged or another process owns 443). When equal to {@link EmulatorConfig#port()}
-         * only a single listener is started. Env: FLOCI_TLS_AWS_HTTPS_PORT
+         * only a single listener is started. Env: FLOCI_TLS_HTTPS_PORT; the former FLOCI_TLS_AWS_HTTPS_PORT remains
+         * accepted.
          */
         @WithDefault("443")
-        int awsHttpsPort();
+        default int awsHttpsPort() {
+            return httpsPort();
+        }
     }
 
     /**
      * Configuration for Docker container management shared across all services
      * that spawn Docker containers (Lambda, RDS, ElastiCache, ECS, ECR, MSK).
      */
-    interface DockerConfig {
+    interface DockerConfig extends CoreDockerConfig {
         /**
          * Maximum size of each container log file before rotation.
          * Uses Docker's json-file log driver max-size option format (e.g., "10m", "100k", "1g").
@@ -5320,9 +5331,6 @@ public interface EmulatorConfig {
          * waits, exec and attach output, followed logs, streamed stats, events, image pulls and
          * builds) are exempt, since they can stay silent while healthy.
          */
-        @WithDefault("300")
-        int apiTimeoutSeconds();
-
         /**
          * How long each attempt at pulling an image may take before it is given up, in seconds. A pull
          * still downloading when the limit passes is tried again, three attempts in all, so a launch that

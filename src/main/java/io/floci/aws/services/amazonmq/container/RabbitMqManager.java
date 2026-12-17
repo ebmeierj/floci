@@ -136,7 +136,7 @@ public class RabbitMqManager implements ShutdownHook {
 
         ContainerBuilder.Builder specBuilder = containerBuilder.newContainer(image)
                 .withName(containerName)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withLogRotation()
                 .withPushedLogs()
                 .withEnv("RABBITMQ_NODENAME", NODE_NAME)

@@ -3,6 +3,7 @@ package io.floci.aws.lifecycle.inithook;
 import io.floci.aws.config.EmulatorConfig;
 import io.floci.aws.lifecycle.InitLifecycleState;
 import io.floci.aws.testing.ParallelLocks;
+import io.floci.core.identity.EmulatorIdentity;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +23,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 import static io.floci.aws.testing.InlineMocks.inlineMock;
 
@@ -48,9 +50,10 @@ class InitializationHooksRunnerTest {
 
     private InitializationHooksRunner runner(String root, String osName, String shell) {
         EmulatorConfig config = Mockito.mock(EmulatorConfig.class, Mockito.RETURNS_DEEP_STUBS);
-        Mockito.lenient().when(config.initHooks().dir()).thenReturn(root);
+        Mockito.lenient().when(config.initHooks().dir()).thenReturn(Optional.of(root));
         Mockito.lenient().when(config.initHooks().shellExecutable()).thenReturn(shell);
-        return new InitializationHooksRunner(hookScriptExecutorMock, initLifecycleStateMock, config, osName);
+        EmulatorIdentity identity = Mockito.mock(EmulatorIdentity.class);
+        return new InitializationHooksRunner(hookScriptExecutorMock, initLifecycleStateMock, config, identity, osName);
     }
 
     @Test
@@ -61,6 +64,23 @@ class InitializationHooksRunnerTest {
         runner(root.toString(), "Linux").run(InitializationHook.READY);
 
         Mockito.verify(hookScriptExecutorMock).run(root.resolve("ready.d").resolve("01-seed.sh").toFile());
+    }
+
+    @Test
+    void unsetDirUsesIdentityDefaultRoot(@TempDir Path root) throws IOException, InterruptedException {
+        Files.createDirectories(root.resolve("ready.d"));
+        File script = Files.createFile(root.resolve("ready.d").resolve("01-seed.sh")).toFile();
+        EmulatorConfig config = Mockito.mock(EmulatorConfig.class, Mockito.RETURNS_DEEP_STUBS);
+        Mockito.when(config.initHooks().dir()).thenReturn(Optional.empty());
+        Mockito.when(config.initHooks().shellExecutable()).thenReturn("/bin/sh");
+        EmulatorIdentity identity = Mockito.mock(EmulatorIdentity.class);
+        Mockito.when(identity.defaultInitHookRoot()).thenReturn(root);
+        initializationHooksRunner = new InitializationHooksRunner(
+                hookScriptExecutorMock, initLifecycleStateMock, config, identity, "Linux");
+
+        initializationHooksRunner.run(InitializationHook.READY);
+
+        Mockito.verify(hookScriptExecutorMock).run(script);
     }
 
     @Test

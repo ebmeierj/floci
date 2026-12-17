@@ -2,6 +2,7 @@ package io.floci.aws.lifecycle.inithook;
 
 import io.floci.aws.config.EmulatorConfig;
 import io.floci.aws.lifecycle.InitLifecycleState;
+import io.floci.core.identity.EmulatorIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
@@ -30,17 +31,21 @@ public class InitializationHooksRunner {
     @Inject
     public InitializationHooksRunner(final HookScriptExecutor hookScriptExecutor,
                                      final InitLifecycleState initLifecycleState,
-                                     final EmulatorConfig emulatorConfig) {
-        this(hookScriptExecutor, initLifecycleState, emulatorConfig, System.getProperty("os.name", ""));
+                                     final EmulatorConfig emulatorConfig,
+                                     final EmulatorIdentity emulatorIdentity) {
+        this(hookScriptExecutor, initLifecycleState, emulatorConfig, emulatorIdentity,
+                System.getProperty("os.name", ""));
     }
 
     InitializationHooksRunner(final HookScriptExecutor hookScriptExecutor,
                               final InitLifecycleState initLifecycleState,
                               final EmulatorConfig emulatorConfig,
+                              final EmulatorIdentity emulatorIdentity,
                               final String osName) {
         this.hookScriptExecutor = hookScriptExecutor;
         this.initLifecycleState = initLifecycleState;
-        this.hooksRoot = emulatorConfig.initHooks().dir();
+        this.hooksRoot = emulatorConfig.initHooks().dir()
+                .orElseGet(() -> emulatorIdentity.defaultInitHookRoot().toString());
         boolean windows = HookScripts.isWindows(osName);
         String shell = emulatorConfig.initHooks().shellExecutable();
         this.scriptFileFilter = (dir, name) -> runnable(dir, name, windows, shell);

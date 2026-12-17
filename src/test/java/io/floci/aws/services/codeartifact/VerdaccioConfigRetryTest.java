@@ -101,7 +101,7 @@ class VerdaccioConfigRetryTest {
     void failedConfigurationUploadRemovesTheUnstartedContainer() {
         EmulatorConfig config = mock(EmulatorConfig.class, RETURNS_DEEP_STUBS);
         when(config.services().codeartifact().npmImage()).thenReturn("verdaccio/verdaccio:test");
-        when(config.services().dockerNetwork()).thenReturn(Optional.empty());
+        when(config.docker().network()).thenReturn(Optional.empty());
         when(config.docker().resourceNamespace()).thenReturn(Optional.empty());
         when(config.docker().logMaxSize()).thenReturn("10m");
         when(config.docker().logMaxFile()).thenReturn("3");

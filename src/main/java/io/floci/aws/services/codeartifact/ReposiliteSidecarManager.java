@@ -151,7 +151,7 @@ public class ReposiliteSidecarManager implements ContainerTeardown {
                 .withName(containerName)
                 .withEnv("REPOSILITE_OPTS", "--token " + MANAGED_TOKEN_NAME + ":" + managedSecret)
                 .withDynamicPort(REPOSILITE_PORT)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withEmbeddedDns()
                 .withLogRotation()
                 .build();

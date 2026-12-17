@@ -138,7 +138,7 @@ public class KarapaceManager implements ContainerTeardown {
 
         ContainerBuilder.Builder specBuilder = containerBuilder.newContainer(bridgeConfig.defaultImage())
                 .withName(containerName)
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 // Native Linux Docker does not auto-inject host.docker.internal the way Docker
                 // Desktop does, and resolveForContainer rewrites a host-local broker to exactly
                 // that alias, so the sidecar needs the host-gateway mapping to resolve it.

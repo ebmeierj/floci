@@ -160,7 +160,7 @@ public class OpenSearchDomainManager {
         ContainerBuilder.Builder specBuilder = containerBuilder.newContainer(image)
                 .withName(containerName)
                 .withEnv("discovery.type", "single-node")
-                .withDockerNetwork(config.services().dockerNetwork())
+                .withDockerNetwork(config.docker().network())
                 .withLogRotation()
                 // The OpenSearch image's entrypoint is a bash script that runs the server as its
                 // child rather than exec'ing it. As PID 1 that script ignores SIGTERM, so every
@@ -292,7 +292,7 @@ public class OpenSearchDomainManager {
         ContainerInfo info;
         try {
             info = lifecycleManager.adopt(containerId, List.of(OPENSEARCH_PORT),
-                    containerBuilder.resolveDockerNetwork(config.services().dockerNetwork()));
+                    containerBuilder.resolveDockerNetwork(config.docker().network()));
         } catch (RuntimeException e) {
             LOG.debugv("OpenSearch domain {0} has no container {1} to keep: {2}", domain.getDomainName(),
                     containerId, e.getMessage());

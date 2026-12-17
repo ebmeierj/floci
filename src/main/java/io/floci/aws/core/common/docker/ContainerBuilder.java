@@ -137,7 +137,7 @@ public class ContainerBuilder {
     private static Optional<String> resolveDockerNetwork(Optional<String> serviceNetwork, EmulatorConfig config,
                                                          CurrentContainerNetworkResolver currentContainerNetworkResolver) {
         return serviceNetwork
-                .or(() -> config.services().dockerNetwork())
+                .or(() -> config.docker().network())
                 .filter(n -> !n.isBlank())
                 .or(() -> currentContainerNetworkResolver != null
                         ? currentContainerNetworkResolver.resolveNetworkName()
@@ -539,7 +539,7 @@ public class ContainerBuilder {
 
         /**
          * Sets the Docker network from a service-specific Optional, falling back to
-         * the global services.dockerNetwork() if not present.
+         * the global docker.network() if not present.
          * This is the standard pattern for Floci container services.
          */
         public Builder withDockerNetwork(Optional<String> serviceNetwork) {

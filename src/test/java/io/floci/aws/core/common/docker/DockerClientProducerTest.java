@@ -289,7 +289,7 @@ class DockerClientProducerTest {
         when(docker.maxConnections()).thenReturn(100);
         when(docker.streamingMaxConnections()).thenReturn(512);
         when(docker.connectionRequestTimeoutSeconds()).thenReturn(30);
-        when(docker.apiTimeoutSeconds()).thenReturn(300);
+        when(docker.apiTimeout()).thenReturn(Duration.ofMinutes(5));
 
         DockerClientProducer producer = new DockerClientProducer(config);
 
@@ -694,12 +694,13 @@ class DockerClientProducerTest {
     // Catches: a zero response timeout reaching httpclient5, which reads it as no timeout, so a
     // hung daemon would hold a call forever.
     @ParameterizedTest
-    @ValueSource(ints = {0, -1})
-    void validateApiTimeoutSeconds_belowOne_throwsNamingTheSetting(int seconds) {
+    @ValueSource(strings = {"PT0S", "PT-1S", "PT0.999S"})
+    void validateApiTimeout_belowOneSecond_throwsNamingTheSetting(String timeout) {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> DockerClientProducer.validateApiTimeoutSeconds(seconds));
+                () -> DockerClientProducer.validateApiTimeout(Duration.parse(timeout)));
 
-        assertThat(e.getMessage(), containsString("floci.docker.api-timeout-seconds"));
+        assertThat(e.getMessage(), containsString("floci.docker.api-timeout"));
+        assertThat(e.getMessage(), containsString("FLOCI_DOCKER_API_TIMEOUT"));
     }
 
     // Catches: a zero, negative or sub-millisecond connect timeout reaching httpclient5, which hands
@@ -723,9 +724,9 @@ class DockerClientProducerTest {
     }
 
     @Test
-    void validateApiTimeoutSeconds_positive_returnsItUnchanged() {
-        assertEquals(1, DockerClientProducer.validateApiTimeoutSeconds(1));
-        assertEquals(300, DockerClientProducer.validateApiTimeoutSeconds(300));
+    void validateApiTimeout_positive_returnsItUnchanged() {
+        assertEquals(Duration.ofSeconds(1), DockerClientProducer.validateApiTimeout(Duration.ofSeconds(1)));
+        assertEquals(Duration.ofMinutes(5), DockerClientProducer.validateApiTimeout(Duration.ofMinutes(5)));
     }
 
     // Catches: a zero pull timeout, which would give up on every pull at once.
@@ -815,7 +816,7 @@ class DockerClientProducerTest {
             EmulatorConfig.DockerConfig docker = config.docker();
             when(docker.maxConnections()).thenReturn(2);
             when(docker.connectionRequestTimeoutSeconds()).thenReturn(1);
-            when(docker.apiTimeoutSeconds()).thenReturn(300);
+            when(docker.apiTimeout()).thenReturn(Duration.ofMinutes(5));
 
             DockerClient client = new DockerClientProducer(config).dockerClient();
             try {

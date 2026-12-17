@@ -224,21 +224,21 @@ class ApplicationDefaultsTest {
                 "the @WithDefault must match application.yml, which wins over it");
     }
 
-    // Catches: api-timeout-seconds missing from the shipped application.yml, or a yml value that
+    // Catches: api-timeout missing from the shipped application.yml, or a yml value that
     // silently disagrees with the @WithDefault fallback.
     @Test
     void productionConfigDeclaresTheDockerApiTimeoutAtItsDefault() throws IOException, NoSuchMethodException {
         JsonNode apiTimeout = productionConfig()
-                .path("floci").path("docker").path("api-timeout-seconds");
+                .path("floci").path("docker").path("api-timeout");
 
-        assertFalse(apiTimeout.isMissingNode(), "api-timeout-seconds should be declared in application.yml");
-        assertEquals(300, apiTimeout.asInt());
+        assertFalse(apiTimeout.isMissingNode(), "api-timeout should be declared in application.yml");
+        assertEquals(Duration.ofMinutes(5), DurationConverter.parseDuration(apiTimeout.asString()));
 
         WithDefault fallback = EmulatorConfig.DockerConfig.class
-                .getMethod("apiTimeoutSeconds")
+                .getMethod("apiTimeout")
                 .getAnnotation(WithDefault.class);
-        assertNotNull(fallback, "apiTimeoutSeconds should declare a fallback default");
-        assertEquals("300", fallback.value(),
+        assertNotNull(fallback, "apiTimeout should declare a fallback default");
+        assertEquals(Duration.ofMinutes(5), DurationConverter.parseDuration(fallback.value()),
                 "the @WithDefault must match application.yml, which wins over it");
     }
 
